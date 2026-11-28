@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>逐帧审片</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#141614;color:#eee;font:16px "Microsoft YaHei",sans-serif}main{max-width:1360px;margin:auto;padding:16px}h1{font-size:18px;margin:0 0 10px}canvas{width:100%;max-height:78vh;object-fit:contain;background:#101010}nav{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}button{font:inherit;padding:6px 13px}output{margin-left:auto;font-variant-numeric:tabular-nums}p{color:#bdc7c1}</style>
+<main><h1 id="name">逐帧审片</h1><canvas></canvas><nav><button id="play">逐帧回放</button><button id="prev">上一帧</button><button id="next">下一帧</button><output id="status" aria-live="polite">正在读取原片</output></nav><p id="note">每幅画面在窗口显示后推进。可以暂停、回退，或单步查看接触和收势。</p></main>
+<details style="max-width:1360px;margin:auto;padding:0 16px 16px"><summary>原速画面与原声</summary><video id="original" controls preload="none" src="source" style="display:block;max-width:100%;max-height:70vh;margin-top:10px"></video><p>听完原声后把对应的画面、声音和帧段记入听审记录。</p></details>
+<script>
+(async()=>{
+ const data=await (await fetch('info')).json(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+ const play=document.querySelector('#play'),prev=document.querySelector('#prev'),next=document.querySelector('#next'),status=document.querySelector('#status'),note=document.querySelector('#note');
+ document.querySelector('#name').textContent=data.name;
+ let position=-1,covered=data.done,running=false,busy=false;
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function update(){status.textContent='F'+String(position).padStart(3,'0')+' · '+(data.pts[Math.max(0,position)]/1e6).toFixed(3)+' 秒 · 已逐帧回放 '+covered+' / '+data.count;play.textContent=running?'暂停':position===data.count-1?'从头逐帧回放':'逐帧回放';}
+ async function show(i){
+   if(busy||document.hidden||i<0||i>=data.count||i>covered)return false;
+   busy=true;try{
+     const r=await fetch('frame/'+i);if(!r.ok)throw Error('不能跳过未审帧');const picture=await createImageBitmap(await r.blob());
+     canvas.width=picture.width;canvas.height=picture.height;ctx.drawImage(picture,0,0);picture.close();
+     await paint();await sleep(Math.max(25,(data.pts[i+1]-data.pts[i])/1000||1000/data.fps));if(document.hidden)return false;
+     const seen=await fetch('display',{method:'POST',body:JSON.stringify({index:i,ticket:r.headers.get('X-Frame'),visible:!document.hidden})});
+     if(!seen.ok)throw Error('这一帧尚未记录，请重看');position=i;covered=Math.max(covered,i+1);update();
+     if(covered===data.count)note.textContent='全段画面已按序呈现。请另记实际表演与听审结论。';
+     return true;
+   }catch(e){note.textContent=e.message;return false;}finally{busy=false;}
+ }
+ play.onclick=async()=>{if(running){running=false;update();return;}running=true;update();if(position===data.count-1)await show(0);while(running&&position<data.count-1&&!document.hidden){if(!await show(position+1))break;}running=false;update();};
+ prev.onclick=()=>{running=false;show(position-1);};next.onclick=()=>{running=false;show(position+1);};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){running=false;update();}});
+ document.querySelector('#original').onplay=()=>{running=false;update();};
+ await show(Math.max(0,covered-1));update();
+})().catch(e=>document.querySelector('#note').textContent=e.message);
+</script></html>

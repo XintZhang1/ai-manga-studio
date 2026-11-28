@@ -1,0 +1,15 @@
+{
+  "name": "ai-manga-studio",
+  "version": "2.1.0",
+  "description": "用连续 Blender 白模确定摄影与空间，核对实际送拍词、逐人分拍表演和参考图，并逐镜送审、接续获认可的影片。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AI 漫剧导演工作台",
+    "shortDescription": "逐号白模、分层导演词与原舞复刻",
+    "longDescription": "剧情镜头以 Blender 预演和逐号提示词安排空间、接触与分时表演。舞蹈依据原舞编排，以角色原图固定外观，可用 LibTV 深度动捕辅助重心和转身，可对已有回片换景，并在成片交付时校对双语对白、时间转场提示与歌词字幕。",
+    "category": "Design",
+    "defaultPrompt": [
+      "使用AI漫剧导演工作台，用规则物体安排站位和机位，结合角色、原舞和逐镜表演设计，先制作典型短镜供审阅。"
+    ]
+  }
+}

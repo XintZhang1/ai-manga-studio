@@ -1,0 +1,410 @@
+{
+  "shot_id": "SH001",
+  "title": "8秒教学导演合同示例：起势与转身",
+  "platform": "KlingAI",
+  "model": "kling-video-v4_0",
+  "model_policy": {
+    "required_model": "kling-video-v4_0",
+    "allow_fallback": false
+  },
+  "identity_sources": {
+    "C01": [
+      {
+        "path": "../references/C01_original.jpg",
+        "sha256": "REPLACE_WITH_ACTUAL_ORIGINAL_SHA256"
+      },
+      {
+        "path": "../references/C01_body_original.png",
+        "sha256": "REPLACE_WITH_ACTUAL_BODY_ORIGINAL_SHA256"
+      }
+    ]
+  },
+  "duration_seconds": 8,
+  "ratio": "16:9",
+  "intent": "示例：原人物图决定演员，原舞参考视频提供起势与转身动态。先替换真实参考与哈希，再按当前镜头重写表演。",
+  "global_look": "沿原始1A人物图既定的写实风格与身份；柔和可读的舞台照明；身体、衣发与表情自然随舞步变化。",
+  "space_contract": "只有C01一人处于同一水平舞台。画面左右以当前主机位为准，右手/左手均为人物自身手别。右手从头到尾持FAN01，左手全程空。参考视频中的连续位置、身体朝向和动作时序构成空间基线，原图背景和T字站姿不参与空间与动作。",
+  "identity_map": {
+    "C01": [
+      "C01_ORIGINAL",
+      "C01_BODY"
+    ]
+  },
+  "references": [
+    {
+      "id": "C01_ORIGINAL",
+      "path": "../references/C01_identity_upload.jpg",
+      "role": "identity",
+      "purpose": "图片1是唯一主身份：脸部比例、长深棕发、细金框眼镜、肤色与气质、主图配饰。原图办公室背景不进入舞台。",
+      "provenance": {
+        "kind": "identity_derivative",
+        "source_path": "../references/C01_original.jpg",
+        "source_sha256": "REPLACE_WITH_ACTUAL_ORIGINAL_SHA256",
+        "operations": [
+          "resize"
+        ]
+      }
+    },
+    {
+      "id": "C01_BODY",
+      "path": "../references/C01_body_upload.jpg",
+      "role": "identity",
+      "purpose": "图片2补充同一1A人物的全身体态、白衬衫领口袖口门襟、黑色短裙、丝袜和黑色高跟鞋。面部发型及主图配饰以图片1优先；不把T姿作为开场动作。",
+      "provenance": {
+        "kind": "identity_derivative",
+        "source_path": "../references/C01_body_original.png",
+        "source_sha256": "REPLACE_WITH_ACTUAL_BODY_ORIGINAL_SHA256",
+        "operations": [
+          "resize",
+          "format_conversion"
+        ]
+      }
+    },
+    {
+      "id": "MOTION01",
+      "path": "../references/SH001_original_motion.mp4",
+      "role": "motion",
+      "purpose": "视频1提供0–8秒起势与转身动作、朝向、持物、表情节奏及原声；不提供最终演员身份。",
+      "provenance": {
+        "kind": "motion_video",
+        "source_path": "../references/SH001_original_motion.mp4",
+        "source_sha256": "REPLACE_WITH_ACTUAL_VIDEO_SHA256",
+        "operations": []
+      },
+      "media": {
+        "duration_seconds": 8,
+        "sha256": "REPLACE_WITH_ACTUAL_VIDEO_SHA256"
+      }
+    },
+    {
+      "id": "SCENE_MASTER",
+      "path": "../references/S01_background.png",
+      "role": "layout",
+      "purpose": "图片3提供已确认背景、空间、光源及反射，不定义人物或动作。",
+      "provenance": {
+        "kind": "scene_image",
+        "source_path": "../references/S01_background.png",
+        "source_sha256": "REPLACE_WITH_ACTUAL_SCENE_SHA256",
+        "operations": []
+      }
+    }
+  ],
+  "director_contract": {
+    "version": 1,
+    "profile": "reference_performance",
+    "global": {
+      "purpose": "示例：让原始人物图片中的演员完成8秒起势与转身，原舞只提供动态。不得以一整段“照着跳”代替以下分时卡片。",
+      "setting": "图片3是唯一背景母图。先展示实际图片并确认后，按该场景的建筑、地平面与灯位重写本段，不复制原舞或人物原图背景。",
+      "spatial_layout": "人物活动在主机位中央的连续区域，地面水平；转身和交叉步延续视频1空间。折扇属于人物右手且只有一把，空左手不共享扇柄。",
+      "camera": "16:9，720p；以同轴全身主机位清楚展示整段舞蹈，头顶举扇、前伸腿和双脚均保留边距。每个小节明确摄影行为；4.0智能分镜开启，如发生切镜，只在相容轴线衔接同一时刻，动作不重置。",
+      "lighting": "按图片3的实际光源方向与色温生成演员受光、材质反射与接触阴影。把实际主光/补光方向写入本栏；白衬衫、黑裙、丝袜、皮鞋、眼镜与扇骨保持不同材质反应，落脚阴影随承重改变，不用环境遮罩贴背景。",
+      "style": "保持原图本身的面部、长发和人物风格，不重新设计另一位漂亮女性。脸部纹理随光稳定；全身重点是自然轮廓、材料反光与动作，避免毛孔噪点和塑料皮肤。",
+      "identity_preservation": "图片1为主身份锚点，图片2只补齐全身服饰与比例。保留主图金框眼镜、长深棕波浪发、项链和左腕配饰；辅助图没有的配饰不自动删去。白衬衫与黑裙沿原图结构，不能被原舞演员的外形改写。",
+      "motion_adaptation": "视频1提供动作与节拍，原舞可见表演提供笑意、视线和口部开合的节奏指导；最终按原图身份生成自然表演。衣物张力随关节与接触发生，头发在转身后略滞后；鞋型保持刚性。当前整段衣发、软组织与接触物理尚未验收，不能把它称作已验证物理，也不能承诺模型会自动修复。"
+    },
+    "reference_roles": {
+      "C01_ORIGINAL": {
+        "provides": [
+          "identity",
+          "face",
+          "hair",
+          "glasses",
+          "original_accessories"
+        ],
+        "excludes": [
+          "motion",
+          "stage",
+          "initial_pose"
+        ]
+      },
+      "C01_BODY": {
+        "provides": [
+          "identity",
+          "wardrobe",
+          "body_proportions",
+          "shoes"
+        ],
+        "excludes": [
+          "motion",
+          "T_pose_as_start",
+          "override_primary_face_and_accessories"
+        ]
+      },
+      "MOTION01": {
+        "provides": [
+          "motion",
+          "timing",
+          "gaze_and_expression_rhythm",
+          "prop_trajectory",
+          "source_music"
+        ],
+        "excludes": [
+          "identity",
+          "face",
+          "hair_color_and_length",
+          "body_redesign",
+          "certified_physics"
+        ]
+      },
+      "SCENE_MASTER": {
+        "provides": [
+          "environment",
+          "lighting",
+          "architecture"
+        ],
+        "excludes": [
+          "identity",
+          "motion"
+        ]
+      }
+    },
+    "props": [
+      {
+        "id": "FAN01",
+        "count": 1,
+        "owner": "C01",
+        "hand": "right",
+        "other_hand": "empty",
+        "continuity": "唯一右手折扇保持合拢，左手全程空手；同一扇柄的连续轨迹不因遮挡或转身中断。"
+      }
+    ]
+  },
+  "generation": {
+    "tool": "omni_ref_video",
+    "sound": "source",
+    "shot_mode": "flexible",
+    "arguments": {
+      "resolution": "720p",
+      "imageCount": "1",
+      "prefer_multi_shots": "true",
+      "enable_audio": "false",
+      "keepOriginalSound": "true"
+    },
+    "bindings": {
+      "C01_ORIGINAL": "image_1",
+      "C01_BODY": "image_2",
+      "MOTION01": "video_1",
+      "SCENE_MASTER": "image_3"
+    }
+  },
+  "audio_contract": "沿用8秒视频1原声，关闭新增声音生成。若用户有其他声音要求，重新写对应合同与设置。",
+  "segments": [
+    {
+      "start": 0,
+      "end": 2,
+      "camera": "全身正面主机位，完整保留头发、右手合扇和双脚。保持参考的原速起势。",
+      "action": "从交叉站姿起步，左手从耳侧轻轻离开，肩膀随重心产生很小起伏；右手握合扇在髋侧低摆。保留右指握住扇柄的接触。",
+      "performance": "从含蓄蓄势到愿意与观众对视",
+      "sound": "沿用视频1原曲，不添加对白、旁白或新的歌声。",
+      "entry_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "偏正面的轻微侧身",
+            "pose": "左手近耳侧，右手垂于身侧握合拢扇；双腿交叉起势",
+            "support": "交叉站姿，承重脚落稳，前脚轻点",
+            "gaze": "看向镜头附近，保留微侧头",
+            "expression": "嘴角轻微上扬，眼睑放松"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "exit_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "逐步回到正面",
+            "pose": "空左手从脸侧离开，右腕带合扇向外低摆",
+            "support": "小步换重心，身体高度平稳",
+            "gaze": "从左手动作方向收回镜头",
+            "expression": "含蓄笑意开始变明亮"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "performance_card": {
+        "objective": "建立人物与开场气息",
+        "emotion": "从含蓄蓄势到愿意与观众对视",
+        "trigger": "原曲开场节拍与左手离脸动作",
+        "face": "先有眼神集中，再让嘴角轻抬；动作结束前略放松，不能第一帧就笑到最大。",
+        "gaze_body": "视线先落在镜头附近；左腕动作先于头部跟随，脚的换重心带动髋部。",
+        "breath_rhythm": "呼吸轻而稳定，肩胸不夸张抖动；无新增对白。",
+        "end_state": "逐步回到正面；空左手从脸侧离开，右腕带合扇向外低摆；小步换重心，身体高度平稳。右手仍持唯一合拢折扇，左手空手；含蓄笑意开始变明亮。",
+        "avoid": "不要让左手出现扇子，不以摆头代替细小视线变化。"
+      }
+    },
+    {
+      "start": 2,
+      "end": 5,
+      "camera": "保持同轴全身景别，人物与扇子都在安全边距内，画面不追逐手部摇摆。",
+      "action": "右腕把合扇从低位向外引出，再随手臂回落；空左臂向身体左侧展开，随后收低。小步交叉与双臂错开先后，身体不整体滑行。",
+      "performance": "笑意逐渐明亮，收臂时短暂蓄势",
+      "sound": "沿用视频1原曲，不添加对白、旁白或新的歌声。",
+      "entry_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "逐步回到正面",
+            "pose": "空左手从脸侧离开，右腕带合扇向外低摆",
+            "support": "小步换重心，身体高度平稳",
+            "gaze": "从左手动作方向收回镜头",
+            "expression": "含蓄笑意开始变明亮"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "exit_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "正面",
+            "pose": "双臂在低位展开后回收，合扇仍在右手",
+            "support": "交叉小步完成，落脚清楚",
+            "gaze": "正视镜头，头部不抢先摆动",
+            "expression": "嘴角舒展后稍收，为举臂蓄势"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "performance_card": {
+        "objective": "把静态起势展开成轻快步点",
+        "emotion": "笑意逐渐明亮，收臂时短暂蓄势",
+        "trigger": "2–5秒的连续小步与手腕转折",
+        "face": "嘴角先舒展，眼睑稍提；接近5秒时笑容收回一档，让下一个举臂有起伏。",
+        "gaze_body": "看向空左手的展开方向后回镜头；髋部由落脚推动，躯干保持挺拔但不僵直。",
+        "breath_rhythm": "沿原曲重音落脚，换气放在收臂处，嘴唇只随笑意自然开合。",
+        "end_state": "正面；双臂在低位展开后回收，合扇仍在右手；交叉小步完成，落脚清楚。右手仍持唯一合拢折扇，左手空手；嘴角舒展后稍收，为举臂蓄势。",
+        "avoid": "禁止复制手、改变眼镜形状或让黑裙随腿分裂成裤装。"
+      }
+    },
+    {
+      "start": 5,
+      "end": 8,
+      "camera": "全身主机位保持原轴线，头上预留扇子空间；若智能分镜切换，只可同轴较宽全身，动作不中断。",
+      "action": "双臂从低位经身前上举至头顶；右手一直握同一把合扇。先建立支撑脚，再让髋、肩依次转向侧后方；空左手随转体回落，不能把折扇换到左手。",
+      "performance": "从蓄势变成轻快自信，转身时转为专注",
+      "sound": "沿用视频1原曲，不添加对白、旁白或新的歌声。",
+      "entry_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "正面",
+            "pose": "双臂在低位展开后回收，合扇仍在右手",
+            "support": "交叉小步完成，落脚清楚",
+            "gaze": "正视镜头，头部不抢先摆动",
+            "expression": "嘴角舒展后稍收，为举臂蓄势"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "exit_state": {
+        "characters": {
+          "C01": {
+            "position": "舞台中央活动区；步幅和位移连续跟随视频1此时刻，脚始终处于同一地面",
+            "facing": "转向侧后方",
+            "pose": "双手经头顶上举；右扇高举，左手准备下落",
+            "support": "支撑脚为旋转轴，非支撑脚小步绕行",
+            "gaze": "眼神先沿转向找落点",
+            "expression": "兴奋但克制，眉眼轻抬"
+          }
+        },
+        "props": {
+          "FAN01": {
+            "count": 1,
+            "owner": "C01",
+            "hand": "right",
+            "other_hand": "empty",
+            "opening": "closed"
+          }
+        }
+      },
+      "performance_card": {
+        "objective": "用举臂组织一次完整转身",
+        "emotion": "从蓄势变成轻快自信，转身时转为专注",
+        "trigger": "举臂峰值与5–8秒转身节拍",
+        "face": "举臂初段眉眼轻抬，嘴角跟着上扬；转背时表情自然离开观众，不强扭脸回来。",
+        "gaze_body": "眼睛先看转向落点，身体随后；长发由肩带动后稍滞后，不贴成一块。",
+        "breath_rhythm": "上举时小幅吸气，转身过程中保持原音乐节奏，不做额外喊声。",
+        "end_state": "转向侧后方；双手经头顶上举；右扇高举，左手准备下落；支撑脚为旋转轴，非支撑脚小步绕行。右手仍持唯一合拢折扇，左手空手；兴奋但克制，眉眼轻抬。",
+        "avoid": "不要凭空多转一圈，不让手臂穿过头发或扇柄脱离右手。"
+      }
+    }
+  ],
+  "end_state": "8秒末尾保持视频1同一侧后朝向、支撑和右手高举合扇，空左手回落；下一段承接此状态。",
+  "checks": [
+    "与登记原图比对身份和服饰，不能是动态载体的脸",
+    "8秒动作按原声时序，原地起势和举臂转身连续",
+    "唯一右手合扇、左手空，支撑脚和转向不跳变",
+    "三层导演合同通过不代表物理通过或已生成"
+  ],
+  "status": "template_requires_real_sources_and_scene_specific_direction",
+  "character_workflow": "proxy_layout_v1",
+  "asset_confirmations": {
+    "characters": {},
+    "background": {
+      "status": "pending",
+      "scene_id": "S01",
+      "source": {
+        "path": "../references/S01_background.png",
+        "sha256": "REPLACE_WITH_ACTUAL_SCENE_SHA256"
+      }
+    }
+  },
+  "scene_policy": {
+    "mode": "locked_master",
+    "scene_id": "S01",
+    "reference_id": "SCENE_MASTER",
+    "source": {
+      "path": "../references/S01_background.png",
+      "sha256": "REPLACE_WITH_ACTUAL_SCENE_SHA256"
+    },
+    "invariants": [
+      "按已确认母图保留建筑、地平面与光源方位",
+      "同一场景内切机位，不重排背景结构"
+    ]
+  },
+  "cut_contract": {
+    "scene_id": "S01"
+  },
+  "resolution": "720p"
+}

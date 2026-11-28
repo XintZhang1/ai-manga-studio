@@ -1,0 +1,56 @@
+{
+  "review_date": "2026-11-11",
+  "total_seconds": 2861.53325,
+  "method": "Full audio machine transcription read in full; periodic frames across entire duration, 33 contact sheets and 30 detailed frames visually inspected. Not frame-by-frame real-time playback or full human audio proofreading.",
+  "sources": [
+    {
+      "id": "V01",
+      "filename": "41783264303-1-192.mp4",
+      "duration_seconds": 637.3,
+      "sha256": "b16035ebf0c034c26905dcfc2cfb9c1ff4ed497f4e8b17a62156efb7b9339830",
+      "sampled_frame_count": 81
+    },
+    {
+      "id": "V02",
+      "filename": "41130852938-1-192.mp4",
+      "duration_seconds": 417.0,
+      "sha256": "8d8849721b2dd0b2ad6a5a51c44ade05311f302e4007ecabb9f8423e6877f74e",
+      "sampled_frame_count": 54
+    },
+    {
+      "id": "V03",
+      "filename": "41219526117-1-192.mp4",
+      "duration_seconds": 324.066625,
+      "sha256": "bee53ef3a3ff4a7cd8647ebd9cea531197a59b17278b89dd5b3f119f402c043b",
+      "sampled_frame_count": 42
+    },
+    {
+      "id": "V04",
+      "filename": "40865369149-1-192.mp4",
+      "duration_seconds": 357.2,
+      "sha256": "d9216f86335092192c35594fdd8aa64a924b1ceb46b3dd0ce501896ffdd96cdf",
+      "sampled_frame_count": 46
+    },
+    {
+      "id": "V05",
+      "filename": "41035369064-1-192.mp4",
+      "duration_seconds": 344.866625,
+      "sha256": "8ca93529c3499228bb7a75545af3fc175c6255e763fdf93e03b791efdc0a25a2",
+      "sampled_frame_count": 44
+    },
+    {
+      "id": "V06",
+      "filename": "40711688041-1-192.mp4",
+      "duration_seconds": 339.9,
+      "sha256": "edffef45e626e0d8100d5df01470d71088940b1fcee42e73c7354508f493ff3b",
+      "sampled_frame_count": 44
+    },
+    {
+      "id": "V07",
+      "filename": "40747862533-1-192.mp4",
+      "duration_seconds": 441.2,
+      "sha256": "fc603fe0b268f8158ba8fe4c426e1b53eb644c1407b86d05dd4ab4d46a66ff78",
+      "sampled_frame_count": 57
+    }
+  ]
+}

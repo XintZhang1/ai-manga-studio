@@ -1,0 +1,20 @@
+{
+  "name": "ai-manga-studio-marketplace",
+  "interface": {
+    "displayName": "AI 漫剧本地插件"
+  },
+  "plugins": [
+    {
+      "name": "ai-manga-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ai-manga-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Design"
+    }
+  ]
+}
