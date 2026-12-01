@@ -8,6 +8,8 @@
 
 用 `series-setup --scene-index <场地表> --script-extract <原分镜摘录> --sets <布景登记>` 登记正式数据。场地表的 `storyboard_sha256` 对应正式拍摄顺序。`shots[镜号]` 记录场次、开场地点、结束地点、换场判断和原文。跨场号的连续动作可写 `new_scene=false`。同场中的时空跳转写 `new_scene=true`。尚未确定的接点用 `join_status` 表示。镜内有未定位的切点时，在场次的 `pending_segments` 逐条登记 `shot`。`scenes[场次]` 列出地点与 `set_evidence`，每条证据含 `location, source, blender_scene, registered_objects, additional_requirements`。布景登记是数组，每项指定 `blend, sha256, dictionary` 与 `locations[地点].scene / anchors`。运行 `scene-coverage <项目> --out <报告.json>`。只要仍有未建地点或待补布景，命令会保存报告并以状态 1 结束。
 
+对白与场景在 `lint-draft` 和正式送拍入口检查。台本先确定说话人、画外例外和重要场景关系。反打背景及运镜经过区域要进入实际 Blender。新制白模导演稿登记当前 `plugin_version`，填写[对白机位和场景建模](space-and-blender.md#对白机位和场景建模检查)字段。检查失败后先修工程，再更新实际预演和同机位参考。
+
 ### 单张开场图
 
 先运行 `actor-cues <导演稿>`。由本镜简单几何摄影机实际 F000 制作一张开场图，人物形象取自对应的定妆原件。用 `proxy-reference-brief` 编译逐物制图词。生成回执里的输入用 `role=white_model_frame`、`role=identity` 或已登记的 `role=style` 标明用途。定妆、风格图用 `reference` 指向导演稿的对应素材。对同一作品修图时用 `role=art_revision` 加 `receipt` 指向上一版真实生成回执。程序会沿版本回溯至同一张几何首帧。

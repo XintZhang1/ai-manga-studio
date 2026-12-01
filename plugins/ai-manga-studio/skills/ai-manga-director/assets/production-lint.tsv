@@ -51,7 +51,7 @@ SET.SEAT_ORDER|SET.SEAT_ORDER|按故事时间与讲台方向实测相邻前后�
 @submit|film|references/numbered-white-model.md
 FILM.NO_PREVIS_VIDEO|local_only|默认仅在本地审看预演；选择逐号白模参考时，核验该镜登记的完整预演、逐号提示词及实际输入。真人素材独立核验。
 @submit|seedance_video_ref|references/libtv-seedance25.md
-REF.PREVIOUS_SHOT_VIDEO|seedance_video_ref|同场接续从已选上一镜用 MCP 或内置浏览器裁出短于 30 秒的实际末段。回读源与裁段，实测对应帧，核对合规原件及当前画布视频槽。已获认可的短整段可复用。
+REF.PREVIOUS_SHOT_VIDEO|seedance_video_ref|同场接续使用已选上一镜短于 30 秒的实际末段。回读源与裁段，实测对应帧，核对合规原件及当前画布视频槽。已获认可的短整段可复用。
 @submit|return_alignment|references/numbered-white-model.md
 SET.RETURN_ALIGNMENT|return_alignment|对照上一镜实际末帧的画面锚点与内外关系，读取当前 Blender 开场，核对取景位置、画外地标、人物道具和当版白模视频。
 @submit|seedance_compliance|references/libtv-seedance25.md,references/preflight-and-joins.md
@@ -102,6 +102,14 @@ PROMPT.EMOTION|observation|情绪有可见起势、峰值和回落，AU 编码�
 @submit|props|references/director-contract.md,references/space-and-blender.md
 PROP.UNIQUE|observation|唯一道具的数量、所有者、持握手、空闲手及遮挡前后归属一致。
 PROP.TRANSFER|observation|交接、开门等动作明确发起者、接触面、释放、承接与道具状态的改变。
+@submit|scene_geometry|references/space-and-blender.md,references/series-release.md
+SET.SCENE_RELATIONS|scene_geometry|对照台本及认可场景登记的实体与空间关系，读取实际 Blender 检查背景覆盖、通道净空、相邻接平和承托。计划中的实景或关系缺失时拦截。
+@submit|physical_blocking|references/space-and-blender.md
+SET.PHYSICAL_BLOCKING|physical_blocking|核对动作全过程的承重、接触与穿插，检查本镜实际画面、连续运动、导演词与封版预演。复查匹配本镜的历史问题。
+@submit|scene_prompt|references/preflight-and-joins.md
+PROMPT.SCENE_FRAME|scene_prompt|实际导演词符合经核对的本镜取景、机位及画内关系。
+@submit|dialogue_camera|references/space-and-blender.md,references/series-release.md
+SET.DIALOGUE_CAMERA|dialogue_camera|按正式分镜中每句台词的实际帧段，从 Blender 逐帧核对说话者的脸部前向和构图。正面或侧面通过，背拍、出画或遮挡拦截。按台本登记的画外声和远处声例外。
 @submit|dialogue|references/acting-and-look.md,references/memory/sylaslux-orchard-19s.md
 VOICE.WORDS|observation|台词、语言、说话人及可用呼吸时长与用户剧本一致。
 VOICE.LISTENER|observation|听者的目光和反应发生在实际触发词之后，静默有可见原因。

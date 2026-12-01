@@ -17,7 +17,7 @@ def database():
 
 def observed_budget(model, mode, unit):
     matches = [r for r in database()["observed"] if r["model"] == model and r["mode"] == mode
-               and r["unit"] == unit and r["completed"] and r.get("task") and r.get("prompt_sha256")]
+               and r["unit"] == unit and r["completed"] and (r.get("task") or r.get("task_sha256")) and r.get("prompt_sha256")]
     return max(matches, key=lambda r: r["length"], default=None)
 
 

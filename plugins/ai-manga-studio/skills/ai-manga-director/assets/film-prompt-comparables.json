@@ -17,11 +17,11 @@
       "unit": "codepoints",
       "mode": "mixed2video",
       "length": 10801,
-      "task": "20261120183503102182536",
-      "node": "v-CvDLNoNdGK",
-      "project": "ac7b5d70ba2841f687838024b39dd608",
       "prompt_sha256": "733a77331038315d67523674f40a38b94375d4134bb1af882702e2593a4d915b",
-      "completed": true
+      "completed": true,
+      "project_sha256": "70556353bbdd3494cfe9cd4992c41d4ba7df62b42080775c3556b869bbf00c41",
+      "task_sha256": "3d1631166a98d1230a81164281bbc101ce9a51a068978f475a51dfcf28d55913",
+      "node_sha256": "eb0af749d069341223c7c9e65db4f3f53f0c7cecf543f199baa751fe196524e1"
     },
     {
       "provider": "LibTV",
@@ -29,11 +29,11 @@
       "unit": "codepoints",
       "mode": "mixed2video",
       "length": 10777,
-      "task": "20261120214403715672536",
-      "node": "v-Mm7NmPiqWJ",
-      "project": "ac7b5d70ba2841f687838024b39dd608",
       "prompt_sha256": "462f3b1f8b927fdc9c1a383534a870c1f8a806b06d7a524aa5aa87472be0c9dd",
-      "completed": true
+      "completed": true,
+      "project_sha256": "70556353bbdd3494cfe9cd4992c41d4ba7df62b42080775c3556b869bbf00c41",
+      "task_sha256": "d0b25ce774872e17357d50566e6fd97e0ddbd23b0c38f6e6f6786924026870c6",
+      "node_sha256": "022e35392ee73bc6edb1d58b04927e935cee24b4382e9c37b57e1e910a5d40db"
     },
     {
       "provider": "LibTV",
@@ -41,11 +41,11 @@
       "unit": "codepoints",
       "mode": "mixed2video",
       "length": 10732,
-      "task": "20261120190603249952536",
-      "node": "v-n3Ub4oAUwb",
-      "project": "ac7b5d70ba2841f687838024b39dd608",
       "prompt_sha256": "cf7f94d13e7b2ffeded76eefd23514f2dea2b2669f47c55112cbab8564652535",
-      "completed": true
+      "completed": true,
+      "project_sha256": "70556353bbdd3494cfe9cd4992c41d4ba7df62b42080775c3556b869bbf00c41",
+      "task_sha256": "9e663201d50cfc4785c74649bcd4feabe3f56dd51edcfff6e2b8dbc60c0e9532",
+      "node_sha256": "3bb7b9f6bb2a861447bda2f1927f5ee0d54268f862821c4192f4ac6d5e56eea7"
     },
     {
       "provider": "LibTV",
@@ -53,11 +53,11 @@
       "unit": "codepoints",
       "mode": "mixed2video",
       "length": 10687,
-      "task": "20261120201403239052536",
-      "node": "v-pEbcZTi0SE",
-      "project": "ac7b5d70ba2841f687838024b39dd608",
       "prompt_sha256": "2d4da269e93a929e955f3e1a6c557c0cd8dfe2ca7338e3b7637cd2808375aefa",
-      "completed": true
+      "completed": true,
+      "project_sha256": "70556353bbdd3494cfe9cd4992c41d4ba7df62b42080775c3556b869bbf00c41",
+      "task_sha256": "3a7009d7b92e4581141125f95da7bd9b57f789e73de248db50211c66c68561c8",
+      "node_sha256": "a0a6deace44d6c9f69a917294d115a1825451574ff7f43c9d03a94b091958c28"
     }
   ],
   "drama_samples": [
@@ -72,8 +72,6 @@
       "sound": 272,
       "acting_card": 2045,
       "characters": 10732,
-      "source_node": "v-n3Ub4oAUwb",
-      "task": "20261120190603249952536",
       "unique_fields": {
         "camera": 625,
         "action": 833,
@@ -81,7 +79,9 @@
         "sound": 259,
         "acting_card": 1952
       },
-      "mode": "mixed2video"
+      "mode": "mixed2video",
+      "task_sha256": "9e663201d50cfc4785c74649bcd4feabe3f56dd51edcfff6e2b8dbc60c0e9532",
+      "source_node_sha256": "3bb7b9f6bb2a861447bda2f1927f5ee0d54268f862821c4192f4ac6d5e56eea7"
     },
     {
       "source": "拉克丝 L02",
@@ -94,8 +94,6 @@
       "sound": 391,
       "acting_card": 1595,
       "characters": 10687,
-      "source_node": "v-pEbcZTi0SE",
-      "task": "20261120201403239052536",
       "unique_fields": {
         "camera": 299,
         "action": 776,
@@ -103,7 +101,9 @@
         "sound": 376,
         "acting_card": 1541
       },
-      "mode": "mixed2video"
+      "mode": "mixed2video",
+      "task_sha256": "3a7009d7b92e4581141125f95da7bd9b57f789e73de248db50211c66c68561c8",
+      "source_node_sha256": "a0a6deace44d6c9f69a917294d115a1825451574ff7f43c9d03a94b091958c28"
     }
   ]
 }

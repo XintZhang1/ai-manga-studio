@@ -1,4 +1,4 @@
 interface:
   display_name: "AI 漫剧导演工作台"
-  short_description: "规则物体占位、原舞编舞与逐时表演设计"
-  default_prompt: "使用 AI 漫剧导演工作台，用Blender规则物体安排站位和机位，以认可角色和原舞制作分层导演稿，细化表情与配饰跟随，按用户选择的平台先制作典型短镜。"
+  short_description: "按官方教程本地编译人物与场景 JSON，再以官方技能定稿，无白模逐镜制作"
+  default_prompt: "用 $ai-manga-director 制作这段戏。沿用已定分镜，用真实人物和场景参考，本地编译 JSON 后请官方 sd25-pe 定稿，先建节点发我审稿。"

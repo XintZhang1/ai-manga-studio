@@ -1,5 +1,7 @@
 # 本地工具与文件合同
 
+这些命令用于早期项目。新建 Seedance 2.5 镜头请用[3.0 制作手册](seedance25-compiler.md)。
+
 仅在需要执行时读。项目管理脚本使用 **Python 3.11+ 标准库**；人物检查/渲染脚本在 **Blender 自带 Python** 中运行。回片和直切需要 FFmpeg，可复用 LibTV 原插件自带的 `.r/2/f.exe` 或其他已安装版本。可灵远程操作复用已安装的 Kling AI 插件，本地工具不直接提交。视频研究时的 Whisper/大模型不是运行依赖。
 
 下列命令为 PowerShell 示例，`$skillRoot` 指向当前实际安装的 `ai-manga-director` 目录，不假定缓存路径永久不变。Codex 应替用户执行本地准备，已连接的平台由插件执行授权生成，用户审阅作品与创作选择。
@@ -7,9 +9,9 @@
 ## 建项目与盘点
 
 ```powershell
-$skillRoot = 'C:\path\to\ai-manga-studio\plugins\ai-manga-studio\skills\ai-manga-director'
-python "$skillRoot\scripts\manga_project.py" init 'C:\Projects\MyManga' --title '作品名'
-python "$skillRoot\scripts\manga_project.py" inventory --root 'E:\World' --out 'C:\Projects\MyManga\assets\inventory_v001.json'
+$skillRoot = 'C:\path\to\ai-manga-director'
+python "$skillRoot\scripts\manga_project.py" init 'C:\path\to\MyManga' --title '作品名'
+python "$skillRoot\scripts\manga_project.py" inventory --root 'E:\World' --out 'C:\path\to\MyManga\assets\inventory_v001.json'
 ```
 
 `init` 拒绝覆盖非空目录；接续现有项目应读当前交接。生成 `project.json`、`HANDOFF.md`、阶段文件夹及 `SH001.example.json`。示例带虚构故事和不存在的参考路径，必须替换为用户项目与真实素材，不会自动调用生成。
@@ -23,7 +25,7 @@ python "$skillRoot\scripts\manga_project.py" inventory --root 'E:\World' --out '
 仅用户另行要求建模/物理时执行 [物理工作流](dance-physics-preproduction.md)，1A接续读 [实际缺口](case-1a-physics-status.md)。已有项目/新增人物：
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" physics-init 'C:\Projects\MyManga' --character C01
+python "$skillRoot\scripts\manga_project.py" physics-init 'C:\path\to\MyManga' --character C01
 ```
 
 只新建对应合同并更新项目映射；已有合同拒绝覆盖，直接读取续接。已有同名合同不需重复初始化；默认视频项目没有物理合同。`asset_id`可以是1A，不能把C01当作资产目录名。
@@ -46,7 +48,7 @@ python "$skillRoot\scripts\manga_project.py" physics-init 'C:\Projects\MyManga' 
 普通 `package` 允许草稿并在页面/`character-physics.json`中显示未完成项。正式准备生成时使用：
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" package 'C:\Projects\MyManga\shots\SH001.json' --for-generation --out 'C:\Projects\MyManga\handoffs\SH001_ready_v001'
+python "$skillRoot\scripts\manga_project.py" package 'C:\path\to\MyManga\shots\SH001.json' --for-generation --out 'C:\path\to\MyManga\handoffs\SH001_ready_v001'
 ```
 
 仅`physics_first_v1`项目要求五类当前范围都为passed、实际观察/证据存在、SHA256匹配、阻塞清空、物理视频绑定准确；拒绝时不创建交接目录。还需按原流程核对平台能力/素材规格。`prepared_not_submitted`仍表示未提交；`package_purpose`区分draft/generation，`character_physics.ready`仅指已记录前置证据完整，不是自动物理评判。旧项目普通打包保持可用但不声明物理通过，进入本次流程须先 `physics-init`。脱离项目的镜头可显式指定 `character_workflow` 与 `character_contracts: {"C01":"相对镜头的合同路径"}`。
@@ -86,7 +88,7 @@ python "$skillRoot\scripts\manga_project.py" package 'C:\Projects\MyManga\shots\
 Kling另需：`model_policy` 固定用户模型且禁止回退；`identity_sources`登记原图路径/哈希；`references[].provenance`登记真实来源；`director_contract`全局制作说明、参考职责和道具约束；每段`performance_card/entry_state/exit_state`。详细字段与教学依据见 [严格导演合同](director-contract.md)。身份图不能由动态模型渲染擅自替代。单人物舞蹈默认用[双参考短镜头](dual-reference-dance.md)。scene_policy绑定确认后的场景母图，asset_confirmations记录两项实际版本。
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" package 'C:\Projects\MyManga\shots\SH001.json' --out 'C:\Projects\MyManga\handoffs\SH001_v001'
+python "$skillRoot\scripts\manga_project.py" package 'C:\path\to\MyManga\shots\SH001.json' --out 'C:\path\to\MyManga\handoffs\SH001_v001'
 ```
 
 LibTV 本地交接支持 PNG/JPEG/WebP、MP4/MOV、WAV/MP3/M4A；可灵准备使用 PNG/JPEG、MP4、WAV/MP3，并按当前上传工具与所选模型核实规格。此列表不是 LibTV 原生 Blender 插件接受格式的声明。禁止 `.blend` 当模型参考。脚本检查身份引用和时间覆盖，但不会理解全部语义冲突，Codex 仍需导演审查。
@@ -98,7 +100,7 @@ LibTV 本地交接支持 PNG/JPEG/WebP、MP4/MOV、WAV/MP3/M4A；可灵准备使
 参考职责、`generation.arguments/bindings/sound/shot_mode` 见 [可灵适配](kling-ai.md)。通过宿主调用 `who_am_i` 后，仅保存 `checked_at/mcpVersion/availableModels`，不要把用户账号字段写入能力快照。快照是本次检查的输入，不是永久能力表。
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" package 'C:\Projects\MyManga\shots\SH001.json' --capabilities 'C:\Projects\MyManga\assets\kling-capabilities.json' --out 'C:\Projects\MyManga\handoffs\SH001_kling_v001'
+python "$skillRoot\scripts\manga_project.py" package 'C:\path\to\MyManga\shots\SH001.json' --capabilities 'C:\path\to\MyManga\assets\kling-capabilities.json' --out 'C:\path\to\MyManga\handoffs\SH001_kling_v001'
 ```
 
 可灵包另有 `kling-plan.json`。基础检查涵盖规范模型名、字段/枚举、必要输入、全部参考绑定、首尾帧职责、时间/画幅、声音冲突和动作源唯一性。媒体规格与组合限制等仍须按其中保存的供应商条件逐项核对。输出不是已授权或已提交任务。
@@ -111,7 +113,7 @@ python "$skillRoot\scripts\manga_project.py" package 'C:\Projects\MyManga\shots\
 
 ```powershell
 python "$skillRoot\scripts\manga_project.py" new-kling-trace
-python "$skillRoot\scripts\manga_project.py" record-kling 'C:\Projects\MyManga' --shot SH001 --take take01 --trace-id '实际UUIDv7' --tool omni_ref_video --model '实时规范模型名' --generation-id '实际任务ID' --status '实际返回状态'
+python "$skillRoot\scripts\manga_project.py" record-kling 'C:\path\to\MyManga' --shot SH001 --take take01 --trace-id '实际UUIDv7' --tool omni_ref_video --model '实时规范模型名' --generation-id '实际任务ID' --status '实际返回状态'
 ```
 
 这只是把已发生的提交/查询结果追加至 `kling-tasks.jsonl`，不会提交或重试。费用只有提供商确实返回时才填 `--credits-consumed`。已有 ID 的 take 不允许被另一个任务覆盖；未知提交结果也要保留，不能换文件名规避重试授权。
@@ -119,7 +121,7 @@ python "$skillRoot\scripts\manga_project.py" record-kling 'C:\Projects\MyManga' 
 ## 回片与剪辑
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" returned 'C:\Projects\MyManga' --file 'C:\path\to\downloads\SH001_take01.mp4' --shot SH001 --take take01 --ffmpeg 'D:\实际插件目录\libtv_blender_uploader\.r\2\f.exe'
+python "$skillRoot\scripts\manga_project.py" returned 'C:\path\to\MyManga' --file 'C:\path\to\downloads\SH001_take01.mp4' --shot SH001 --take take01 --ffmpeg 'D:\实际插件目录\libtv_blender_uploader\.r\2\f.exe'
 ```
 
 生成 `returns/SH001_take01.mp4`、同名 `.review.json`，并追加 `returns.jsonl` 登记日志。**当前审查状态以 sidecar 为准**；JSONL 是不可变的入库事件，不会随审片自动更新。按 [审片流程](review-and-edit.md) 完成看听后，记录 `status/visual_review/audio_review/issues`，不改原始内容哈希。
@@ -141,7 +143,7 @@ python "$skillRoot\scripts\manga_project.py" returned 'C:\Projects\MyManga' --fi
 ```
 
 ```powershell
-python "$skillRoot\scripts\manga_project.py" assemble 'C:\Projects\MyManga\edit\cut_v001.json' --out 'C:\Projects\MyManga\delivery\cut_v001.mp4' --ffmpeg 'D:\实际插件目录\libtv_blender_uploader\.r\2\f.exe'
+python "$skillRoot\scripts\manga_project.py" assemble 'C:\path\to\MyManga\edit\cut_v001.json' --out 'C:\path\to\MyManga\delivery\cut_v001.mp4' --ffmpeg 'D:\实际插件目录\libtv_blender_uploader\.r\2\f.exe'
 ```
 
 工具要求每条素材有同名 `.review.json`、`accepted` 状态、非空看听记录，且当前文件 SHA-256 与已审版本相符。统一分辨率/帧率、等比留边、48 kHz 双声道，再用 H.264/AAC 直切。缺音轨片段补静音。输出 `.assembly.json` 标记 `assembled_needs_final_review`；还需对完整成片看听验收。

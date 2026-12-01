@@ -1,0 +1,4 @@
+/plugins/ai-manga-studio/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/.agents/plugins/marketplace.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/README.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/.gitattributes text eol=lf

@@ -90,7 +90,7 @@ L01 v04 沿用的市集图实际以 v01 首帧制图，原制图指令还写了 
 ```powershell
 python scripts/manga_project.py proxy-reference-brief 导演稿.json --reference 场景图编号 --out 实景制图词.txt
 python scripts/manga_project.py lint-proxy-prompt 导演稿.json --node-readback 原节点回读.json --out 对应核验.json
-python scripts/tests/l01_proxy_prompt.py --project "C:/Projects/SylasLux" --out "L01对应回归.json"
+python scripts/tests/l01_proxy_prompt.py --project "C:/path/to/project" --out "L01对应回归.json"
 ```
 
 制作外观图之前，先运行 `proxy-reference-brief`。它按本机位实测值给每个人写出原位、可见身高和当拍动作，给摊桌、桥面等指定地标写出形体及画内位置。将这些对应行原样传给制图工具，并附当版白模原帧。可以继续补充材质、光线和服装的创作说明。制图完成后从真实调用回读这段文字，连同成图对位一起检查。

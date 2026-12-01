@@ -1,0 +1,172 @@
+{
+  "format": "sd25-shot/1",
+  "guide_sha256": "d34e8fff4709df358f55fb0880d37737ce4fcf31e35fd60dc464307b9e88b485",
+  "projectId": "00000000000000000000000000000000",
+  "shot_id": "DEMO-WATCH",
+  "title": "修表铺 · 第一声滴答",
+  "model": "star-video2.5",
+  "operation": "new",
+  "duration": 30,
+  "ratio": "16:9",
+  "resolution": "720p",
+  "sound": true,
+  "allow_blockout": false,
+  "script": {
+    "path": "scene.txt",
+    "sha256": "f2bd77ccd07e9ddf9d0ff2842437b71861957cf7aadf60af7f04cb7cda4c3d8a"
+  },
+  "goal": "傍晚的修表铺里，学徒终于听到怀表重新走动。",
+  "look": "写实室内，窗边柔光落在旧木桌上。",
+  "characters": [
+    {
+      "id": "apprentice",
+      "name": "学徒",
+      "appearance": "短发，圆脸",
+      "wardrobe": "青灰色工作服",
+      "blocking": "桌左，双手拢着怀表"
+    },
+    {
+      "id": "mentor",
+      "name": "师傅",
+      "appearance": "花白头发，窄框眼镜",
+      "wardrobe": "深蓝围裙",
+      "blocking": "桌右，隔桌看着学徒"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "workshop",
+      "name": "修表铺",
+      "time": "傍晚",
+      "space": "工作桌靠窗，窗后是安静的街道",
+      "light": "暖光从左窗斜照表盘",
+      "ambience": "远处脚步和房内轻微的钟摆声"
+    }
+  ],
+  "props": [
+    {
+      "id": "watch",
+      "name": "一只黄铜怀表",
+      "initial": "学徒双手捧着",
+      "final": "回到学徒手上，表针走动"
+    }
+  ],
+  "references": [
+    {
+      "node": "i-demo-apprentice-face",
+      "kind": "image",
+      "use": "face",
+      "owner": "apprentice",
+      "detail": "面孔与短发"
+    },
+    {
+      "node": "i-demo-apprentice-body",
+      "kind": "image",
+      "use": "body",
+      "owner": "apprentice",
+      "detail": "身形与青灰工作服"
+    },
+    {
+      "node": "i-demo-mentor-face",
+      "kind": "image",
+      "use": "face",
+      "owner": "mentor",
+      "detail": "面孔与眼镜"
+    },
+    {
+      "node": "i-demo-mentor-body",
+      "kind": "image",
+      "use": "body",
+      "owner": "mentor",
+      "detail": "体态与深蓝围裙"
+    },
+    {
+      "node": "i-demo-workshop",
+      "kind": "image",
+      "use": "scene",
+      "owner": "workshop",
+      "detail": "窗、桌、两侧座位和光线"
+    }
+  ],
+  "beats": [
+    {
+      "scene": "workshop",
+      "visible": [
+        "apprentice",
+        "mentor"
+      ],
+      "camera": "侧面双人中景，看清桌面和两双手。",
+      "actions": [
+        {
+          "actor": "apprentice",
+          "action": "把掌心的怀表轻放在木桌上。"
+        },
+        {
+          "actor": "mentor",
+          "action": "目光随她的手移向表盘。"
+        }
+      ],
+      "dialogue": [],
+      "end": "怀表平放桌上，两人手都已移开。"
+    },
+    {
+      "scene": "workshop",
+      "visible": [
+        "mentor"
+      ],
+      "camera": "切到师傅的手与表面，接住第一声滴答。",
+      "actions": [
+        {
+          "actor": "mentor",
+          "action": "听见滴答声，低下头看表针迈过一个刻度。"
+        }
+      ],
+      "dialogue": [],
+      "end": "他听清走针后才伸手。"
+    },
+    {
+      "scene": "workshop",
+      "visible": [
+        "mentor",
+        "apprentice"
+      ],
+      "camera": "回到同一侧的双人中近景。",
+      "actions": [
+        {
+          "actor": "mentor",
+          "action": "拈起怀表递给学徒，等她握稳才松手。"
+        },
+        {
+          "actor": "apprentice",
+          "action": "张开手接住，拇指护着表盖。"
+        }
+      ],
+      "dialogue": [],
+      "end": "怀表只在学徒手中。"
+    },
+    {
+      "scene": "workshop",
+      "visible": [
+        "apprentice",
+        "mentor"
+      ],
+      "camera": "镜头停在学徒侧脸，师傅仍在焦外。",
+      "actions": [
+        {
+          "actor": "apprentice",
+          "action": "听了一会儿，抬眼看师傅，露出笑意。"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "apprentice",
+          "delivery": "screen",
+          "tone": "轻声",
+          "text": "它又走了。"
+        }
+      ],
+      "end": "师傅听完才点头。"
+    }
+  ],
+  "closing": "钟摆声延续，怀表的滴答声从学徒手中传来。"
+}

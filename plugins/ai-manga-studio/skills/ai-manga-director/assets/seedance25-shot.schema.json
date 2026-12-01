@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Seedance 2.5 镜头输入",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "sd25-shot/1"
+    },
+    "guide_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{32}$"
+    },
+    "shot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,55}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "model": {
+      "enum": [
+        "star-video2.5",
+        "star-video2.5-flash"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "new",
+        "append",
+        "prepend",
+        "edit_visual",
+        "edit_audio",
+        "montage",
+        "transition"
+      ]
+    },
+    "duration": {
+      "type": "integer",
+      "anyOf": [
+        {
+          "minimum": 4,
+          "maximum": 30
+        },
+        {
+          "const": -1
+        }
+      ]
+    },
+    "ratio": {
+      "enum": [
+        "adaptive",
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ]
+    },
+    "resolution": {
+      "const": "720p"
+    },
+    "sound": {
+      "type": "boolean"
+    },
+    "allow_blockout": {
+      "const": false,
+      "description": "本制作流程使用真实人物、场景或成片素材。"
+    },
+    "script": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "look": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "appearance": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "wardrobe": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "blocking": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "appearance",
+          "wardrobe",
+          "blocking"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "time": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "space": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "light": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "ambience": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "time",
+          "space",
+          "light",
+          "ambience"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "initial": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "final": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "initial",
+          "final"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "pattern": "^[iva]-[A-Za-z0-9_-]+$"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "use": {
+            "enum": [
+              "face",
+              "body",
+              "subject",
+              "scene",
+              "prop",
+              "style",
+              "motion",
+              "expression",
+              "camera",
+              "effect",
+              "music",
+              "sound",
+              "speech",
+              "voice",
+              "storyboard",
+              "keyframe",
+              "first",
+              "last",
+              "source",
+              "start_clip",
+              "end_clip",
+              "material"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "node",
+          "kind",
+          "use",
+          "owner",
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "visible": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "camera": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "actor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "action": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "actor",
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "speaker": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "delivery": {
+                  "enum": [
+                    "screen",
+                    "offscreen",
+                    "voiceover"
+                  ]
+                },
+                "tone": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "language": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "source_span": {
+                  "type": "object",
+                  "description": "只在导演指定跨镜拆分一句对白时填写；从零计数，end 不包含在选区内。",
+                  "properties": {
+                    "row": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "speaker",
+                "text",
+                "delivery"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "seconds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "scene",
+          "visible",
+          "camera",
+          "actions",
+          "dialogue",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "closing": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "picture": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sound": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "motion": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "picture",
+        "sound",
+        "motion"
+      ],
+      "additionalProperties": false
+    },
+    "edit": {
+      "type": "object",
+      "properties": {
+        "change": {
+          "enum": [
+            "add",
+            "replace",
+            "delete"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "keep": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "change",
+        "from",
+        "to",
+        "keep"
+      ],
+      "additionalProperties": false
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "style_mismatch",
+          "glowing_eyes",
+          "cast_swap",
+          "spelling",
+          "subtitles",
+          "jpeg_decode",
+          "edit_duration",
+          "complexity",
+          "reframe",
+          "texture",
+          "bgm",
+          "translation",
+          "audio_noise"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "format",
+    "guide_sha256",
+    "projectId",
+    "shot_id",
+    "title",
+    "model",
+    "operation",
+    "duration",
+    "ratio",
+    "resolution",
+    "sound",
+    "allow_blockout",
+    "script",
+    "goal",
+    "look",
+    "characters",
+    "scenes",
+    "props",
+    "references",
+    "beats",
+    "closing"
+  ],
+  "additionalProperties": false
+}

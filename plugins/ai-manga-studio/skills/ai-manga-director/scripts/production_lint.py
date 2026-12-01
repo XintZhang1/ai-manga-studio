@@ -26,6 +26,10 @@ AUTHORITY = ("起点与落点", "路线与朝向", "接触及事件先后", "摄
 SCOPE_NAMES.update(serial="逐镜正式剧集", whole_film="整片统一预演", previs_led="完整白模主导实发导演词",retirement="已登记本地回收清单")
 SCOPE_NAMES["numbered_video"] = "送拍编号白模视频的镜头"
 SCOPE_NAMES["blender_proxy"] = "使用 Blender 几何占位的镜头或布景"
+SCOPE_NAMES["dialogue_camera"] = "含对白的 Blender 剧情镜头"
+SCOPE_NAMES["scene_geometry"] = "新搭建或调整的 Blender 剧情布景"
+SCOPE_NAMES["physical_blocking"] = "发生承重、穿越或交接变化，或命中已登记物理经验的镜头"
+SCOPE_NAMES["scene_prompt"] = "剧情镜头实际取景与提示词"
 SCOPE_NAMES["seedance_video_ref"] = "Seedance 视频参考"
 SCOPE_NAMES["return_alignment"] = "沿上一镜实际回片校准白模的 Seedance 接续镜头"
 SCOPE_NAMES["seedance_compliance"] = "Seedance 图像、视频与音频参考"
@@ -161,6 +165,10 @@ def tags_for(context, plan):
     if context.get("seedance_video_ref"): tags.add("seedance_video_ref")
     if context.get("return_alignment"): tags.add("return_alignment")
     if context.get("seedance_compliance"): tags.add("seedance_compliance")
+    if context.get("dialogue_camera"): tags.add("dialogue_camera")
+    if context.get("scene_geometry"): tags.add("scene_geometry")
+    if context.get("physical_blocking"): tags.add("physical_blocking")
+    if context.get("scene_prompt"): tags.add("scene_prompt")
     if context.get("character_binding"): tags.add("character_binding")
     if (context.get("obsolete_nodes") or context.get("canvas_cleanup")
             or (context.get("retake") and provider == "LibTV")):
@@ -330,6 +338,18 @@ def submission(spec, base, plan, native, prompt, snapshot, package, hashes):
         context = {**context, "blender_proxy": True}
         facts["proxy_space"] = True
         facts["camera_clearance"] = (native.get("camera_clearance") or {}).get("status") == "pass"
+    if scenery := native.get("scene_geometry"):
+        context = {**context, "scene_geometry": True}
+        facts["scene_geometry"] = scenery["status"] == "pass"
+    if movement := native.get("physical_blocking"):
+        context = {**context, "physical_blocking": True}
+        facts["physical_blocking"] = movement["status"] == "pass"
+    if scene_prompt := native.get("scene_prompt"):
+        context = {**context, "scene_prompt": True}
+        facts["scene_prompt"] = scene_prompt["status"] == "pass"
+    if facing := native.get("dialogue_camera"):
+        context = {**context, "dialogue_camera": True}
+        facts["dialogue_camera"] = facing["status"] == "pass"
     if native.get("character_binding"):
         context = {**context, "character_binding": True}
         facts["character_binding"] = native["character_binding"]["status"] == "passed"
@@ -381,6 +401,18 @@ def native_failure(spec, base, exc):
     if getattr(exc, "rule", None) == "SET.PROXY_SPACE":
         ctx = {**ctx, "blender_proxy": True}
         key = "proxy_space"
+    if getattr(exc, "rule", None) == "SET.SCENE_RELATIONS":
+        ctx = {**ctx, "scene_geometry": True}
+        key = "scene_geometry"
+    if getattr(exc, "rule", None) == "SET.PHYSICAL_BLOCKING":
+        ctx = {**ctx, "physical_blocking": True}
+        key = "physical_blocking"
+    if getattr(exc, "rule", None) == "PROMPT.SCENE_FRAME":
+        ctx = {**ctx, "scene_prompt": True}
+        key = "scene_prompt"
+    if getattr(exc, "rule", None) == "SET.DIALOGUE_CAMERA":
+        ctx = {**ctx, "dialogue_camera": True}
+        key = "dialogue_camera"
     if getattr(exc, "rule", None) == "SET.CAMERA_CLEARANCE":
         ctx = {**ctx, "blender_proxy": True}
         key = "camera_clearance"
@@ -403,6 +435,10 @@ def native_failure(spec, base, exc):
     subject = film_layout.digest(at / spec["director_plan"]) if spec.get("director_plan") else None
     report = evaluate("submit",ctx,ctx_base,plan,facts,subject,None)
     report.update(reason=reason, rule=getattr(exc,"rule",None) or "RUN.INPUTS")
+    if key == "scene_prompt":
+        report["scene_prompt"] = exc.scene_prompt
+    if key == "physical_blocking":
+        report["physical_blocking"] = exc.physical_blocking
     return report
 
 
@@ -535,6 +571,11 @@ def media_report(stage, source, context, base):
     report["media"] = {"file":source.name,"width":w,"height":h,"fps":fps,"frames":len(frames),"has_audio":sound}
     if joins: report["joins"] = joins
     if rejected: report["status"]="blocked"
+    if rejected and stage == "return":
+        from physical_review import remember_return
+        recorded = remember_return((context, canonical), subject, base)
+        if recorded:
+            report["recorded_physical_lessons"] = recorded
     return report
 
 

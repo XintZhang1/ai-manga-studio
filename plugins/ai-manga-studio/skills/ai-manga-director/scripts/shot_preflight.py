@@ -22,6 +22,10 @@ import blocking_board
 import proxy_space
 import proxy_prompt
 import camera_path
+import dialogue_camera
+import scene_geometry
+import scene_prompt_lint
+import physical_review
 import shot_join
 import series_review
 import previous_shot_reference
@@ -101,34 +105,32 @@ def match_director_plan(prompt, plan, *, bound_text=None, base=None):
     return beats
 
 
-def canvas_reference_orders(params):
-    """Use bound media for slot membership. Cached order lists can outlive a detached edge."""
-    kinds = {"i": "image", "v": "video", "a": "audio", "t": "text"}
-    orders = {}
-    for kind in kinds.values():
-        stored = params.get(kind + "ListOrder") or []
-        rows = params.get(kind + "List")
-        if rows is None:
-            orders[kind] = stored
-            continue
-        bound = [item["nodeId"] for item in rows if isinstance(item, dict) and item.get("nodeId")]
-        orders[kind] = list(dict.fromkeys([node for node in stored if node in bound] + bound))
-    bound_nodes = {node for order in orders.values() for node in order}
-    mixed = params.get("mixedListOrder") or [
-        item["nodeId"] for item in (params.get("mixedList") or [])
-        if isinstance(item, dict) and item.get("nodeId")
-    ]
-    orders["mixed"] = [node for node in mixed
-                       if node in bound_nodes or params.get(kinds.get(node.split("-")[0], "") + "List") is None]
-    return orders
+from sd25_release import canvas_reference_orders
 
 
 def canvas_draft_prompt(plan, snapshot=None, *, base=None, blender=None, budget=None, review_only=False):
     """Prepare the exact text for an MCP draft, or verify its persisted text and reference roles."""
+    from sd25_compiler import compile_initial, require_structured
+    if plan.get("format") == "sd25-shot/1":
+        if snapshot is not None:
+            raise ValueError("请使用 sd25-readback 对照官方终稿核对实际节点。")
+        return compile_initial(plan, Path(base or "."))
+    if snapshot is None:
+        require_structured(plan)
     import local_retirement
     from character_binding import audit as audit_cast
     retired = local_retirement.for_plan(plan,base)
     character_binding = audit_cast(plan, base, snapshot, enforce=not review_only)
+    node = snapshot.get("node", snapshot) if snapshot is not None else None
+    actual_prompt = (node.get("data", {}).get("params", {}).get("prompt") or "") if node else None
+    expected = render_prompt(plan, base)
+    physical = physical_review.require(physical_review.inspect(
+        plan, base, expected if snapshot is None else actual_prompt, blender=blender))
+    facing = dialogue_camera.require_pass(dialogue_camera.check(plan, base, blender=blender, prompt=actual_prompt))
+    scenery = scene_geometry.require_pass(scene_geometry.check(plan, base, blender=blender))
+    scene_prompt = scene_prompt_lint.require_pass(scene_prompt_lint.check(
+        plan, base, expected if node is None else actual_prompt, snapshot=snapshot, scenery=scenery, blender=blender,
+    ))
     serial = series_review.check(plan,base,snapshot)
     series_review.settings(plan,snapshot)
     endpoints = series_review.endpoint_images(plan,base)
@@ -147,7 +149,6 @@ def canvas_draft_prompt(plan, snapshot=None, *, base=None, blender=None, budget=
         from simple_solids import verify
         verify(plan,base,snapshot)
     film_routes.check_draft_spatial_video(plan)
-    expected = render_prompt(plan, base)
     declared = {ref.get("node") for ref in plan["references"]}
     for ref in plan["references"]:
         if not ref.get("node") or "{{Node " + ref["node"] + "}}" not in ref["purpose"]:
@@ -155,7 +156,6 @@ def canvas_draft_prompt(plan, snapshot=None, *, base=None, blender=None, budget=
     mentions = {m[7:-2] for m in REFERENCE.findall(expected) if m.startswith("{{Node ")}
     if declared != mentions or any(not m.startswith("{{Node ") for m in REFERENCE.findall(expected)):
         raise RenderedPromptError("MCP 导演稿的每项素材须用真实节点 ID 登记并在对应职责中引用。")
-    node = snapshot.get("node", snapshot) if snapshot is not None else None
     params = node["data"]["params"] if node is not None else {}
     prompt = params["prompt"] if node is not None else expected
     if not isinstance(prompt, str):
@@ -193,6 +193,10 @@ def canvas_draft_prompt(plan, snapshot=None, *, base=None, blender=None, budget=
             **({"appearance_retake": correction} if correction is not None else {}),
             **({"proxy_space": spatial_dictionary} if spatial_dictionary is not None else {}),
             **({"camera_clearance": camera_sweep} if camera_sweep is not None else {}),
+            **({"dialogue_camera": facing} if facing is not None else {}),
+            **({"scene_geometry": scenery} if scenery is not None else {}),
+            **({"physical_blocking": physical} if physical["status"] == "pass" else {}),
+            **({"scene_prompt": scene_prompt} if scene_prompt is not None else {}),
             **({"shot_join": continuous} if continuous is not None else {}),
             **({"proxy_prompt": correspondence} if correspondence else {}),
             "acting_cards": beats, "references": sorted(declared), "prompt": prompt, "prompt_detail": detail}
@@ -214,11 +218,18 @@ def draft_command(args):
             report["character_binding"] = exc.report
         if isinstance(exc, seedance_compliance.ComplianceBlocked):
             report["seedance_compliance"] = exc.compliance
+        if isinstance(exc, scene_prompt_lint.ScenePromptError):
+            report["scene_prompt"] = exc.scene_prompt
+        if isinstance(exc, physical_review.PhysicalGateError):
+            report["physical_blocking"] = exc.physical_blocking
         save_receipt(output, report)
         raise
     save_receipt(output, result)
     status = "本地导演稿核对完成" if args.review_only else "草稿核验通过"
-    print(f"{result['shot']}：{status}，{result['acting_cards']} 拍。")
+    if result.get("stage")=="initial":
+        print(f"{result['shot_id']} 初编通过，下一步为官方 sd25-pe 调优。")
+    else:
+        print(f"{result['shot']}：{status}，{result['acting_cards']} 拍。")
 
 
 def read(path):
@@ -419,6 +430,9 @@ def inspect(spec, base, prompt, shot, model, seconds, fps, **options):
 
 def _inspect(spec, base, prompt, shot, model, seconds, fps, *, for_submission=True,
             reference_nodes=None, reference_files=None, node_readback=None, film_master=None, film_shot=None):
+    from sd25_compiler import is_sd25
+    if for_submission and is_sd25(model):
+        raise ValueError("Seedance 2.5 正式送拍须用 sd25-run 核对官方终稿、真实节点、飞书预演与导演本人对本版的批准。")
     if isinstance(spec, str):
         path = (Path(base)/spec).resolve()
         spec, base = read(path), path.parent
@@ -446,6 +460,10 @@ def _inspect(spec, base, prompt, shot, model, seconds, fps, *, for_submission=Tr
     from director_contract import project_context
     if for_submission and "series_review" in project_context(base)[0] and not manuscript:
         raise series_review.SeriesError("正式剧集送拍必须提供导演稿和当前画布回读。")
+    if for_submission and not manuscript:
+        scene_prompt_lint.require_pass(scene_prompt_lint.check(
+            {"workflow": spec.get("workflow", "film")}, base, prompt, snapshot=node_readback,
+        ))
     numbered = "white_model" in plan.get("director_contract", {})
     if not prompt.strip():
         raise PromptStructureError(f"{shot} 的实际送拍文字为空。")
@@ -453,6 +471,12 @@ def _inspect(spec, base, prompt, shot, model, seconds, fps, *, for_submission=Tr
         raise PromptLengthError(f"{shot}: Python counts {count} {unit}, exceeding the model field limit of {limit}.")
     declared_nodes = None
     structure = {}
+    live = snapshot.get("node", snapshot).get("data", {}).get("params", {}).get("prompt")
+    if node_readback is not None and manuscript and (not isinstance(live, str) or not live.strip()):
+        raise RenderedPromptError("送拍节点缺少实际提示词。")
+    if isinstance(live, str) and physical_review.prompt_digest(live) != physical_review.prompt_digest(prompt):
+        raise RenderedPromptError("送拍文字与当前画布节点的实际文字不符。")
+    physical = None
     motion_inputs = None
     if for_submission:
         compliance_plan = plan or {"model": model, "seedance_compliance": spec.get("seedance_compliance")}
@@ -487,17 +511,34 @@ def _inspect(spec, base, prompt, shot, model, seconds, fps, *, for_submission=Tr
             motion_inputs = film_routes.check_inputs(plan, reference_base, base/spec["preview"], node_readback,
                                                     reference_files, reference_nodes, spec.get("blocking_motion"), spec_base=base)
         correspondence = proxy_prompt.verify(plan, (base / manuscript).parent, node_readback, prompt)
+        checked = None
         if node_readback is not None and numbered:
             checked = canvas_draft_prompt(plan,node_readback,base=plan_base,budget=dict(limit=limit, unit=unit),
                                           review_only=not for_submission)
             if checked["prompt"] != prompt:
                 raise RenderedPromptError("送拍文字须取自本次节点回读。")
+        physical = (checked.get("physical_blocking") if checked is not None else
+                    physical_review.require(physical_review.inspect(plan, plan_base, live or prompt)))
+        scene_prompt = (checked.get("scene_prompt") if checked is not None else
+                        scene_prompt_lint.require_pass(scene_prompt_lint.check(
+                            plan, plan_base, prompt, snapshot=node_readback,
+                        )))
         structure = {"director_format": "ai-manga", "acting_cards": match_director_plan(prompt, plan, base=(base/manuscript).parent)}
+        if scene_prompt:
+            structure["scene_prompt"] = scene_prompt
         if checked_cast:
             structure["character_binding"] = checked_cast
         if correspondence:
             structure["proxy_prompt"] = correspondence
         if for_submission:
+            facing = (checked.get("dialogue_camera") if checked is not None else
+                      dialogue_camera.require_pass(dialogue_camera.check(plan, plan_base, prompt=prompt)))
+            if facing is not None:
+                structure["dialogue_camera"] = facing
+            scenery = (checked.get("scene_geometry") if checked is not None else
+                       scene_geometry.require_pass(scene_geometry.check(plan, plan_base)))
+            if scenery is not None:
+                structure["scene_geometry"] = scenery
             join = shot_join.verify_plan(
                 plan, plan_base, base / spec['blend'] if spec.get('blend') else None,
                 require_return_alignment=same_scene_video,
@@ -519,6 +560,10 @@ def _inspect(spec, base, prompt, shot, model, seconds, fps, *, for_submission=Tr
         structure = {"director_format": "ai-manga", "acting_cards": narrative_sections(prompt)}
     if video_references:
         structure["video_reference_limits"] = video_references
+    if not manuscript:
+        physical = physical_review.require(physical_review.inspect({**spec, "shot_id": shot}, base, live or prompt))
+    if physical and physical["status"] == "pass":
+        structure["physical_blocking"] = physical
     if compliance:
         structure["seedance_compliance"] = compliance
     if for_submission and not manuscript:

@@ -487,6 +487,9 @@ def state_text(state):
 
 def render_prompt(plan, base=None):
     """Include all three direction layers and exact boundary states in the actual prompt."""
+    if "ue_generation_direction" in plan:
+        from ue_previs_lint import render_direction
+        return render_direction(plan,base or Path.cwd())
     import film_routes
     import previs_direction
     if previs_direction.selected(plan):

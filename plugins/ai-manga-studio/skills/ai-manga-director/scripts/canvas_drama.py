@@ -184,6 +184,16 @@ def check_bilingual_dialogue(shots, script):
 
 def prepared_canvas(args, plan_path):
     plan = read(plan_path)
+    from sd25_compiler import compile_initial, is_sd25, require_structured
+    if plan.get("format")=="sd25-shot/1":
+        if getattr(args,"shot",None) and args.shot != plan["shot_id"]:
+            raise ValueError("所选镜号与这份分镜不同。")
+        if getattr(args,"for_generation",False):
+            raise ValueError("送拍请用 sd25-run 核对官方终稿、节点与飞书。")
+        draft=compile_initial(plan,plan_path.parent)
+        return {"model":plan["model"],"run":False,"shots":[draft]}
+    if is_sd25(plan.get("model")):
+        require_structured(plan)
     master=None
     if getattr(args,'for_generation',False):
         master=film_layout.path_for_plan(plan,plan_path.parent)

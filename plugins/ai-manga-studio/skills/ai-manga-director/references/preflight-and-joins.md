@@ -41,6 +41,17 @@
 
 film-motion 从本镜的实际摄影机导出完整预演及 .motion.json。导演在本地回放原件，核对演员、机位、首末帧和文件指纹。默认送拍使用角色原图、净景编号静帧与必要的实拍接点。选择带人白模作为视频参考时，按[白模逐项编号](numbered-white-model.md)登记本镜原件，核对参考栏、逐号导演词与可编辑镜头的一致性。其他镜头的白模、净景运镜与空间线稿视频没有这项参考职责。沿用真人视频时核验其既有来源。原舞编舞和已有真人视频编辑沿用各自流程。
 
+### 场景提示词核对
+
+从本镜实际机位审预演。同场接续先核对选用返片的实际末帧。机位会变化时，另看地标首次入画或退出时的帧。将本镜核对结果登记到导演稿的 `scene_prompt`。
+
+- `frames` 为实际核对过的帧，每项填 `file`、`sha256` 和标记镜号或帧位的 `label`。文件路径相对导演稿。
+- `camera` 填 `fixed` 或 `moving`。固定机位逐帧检查本镜 Blender 摄影机的位置、角度和镜头参数。
+- `outside_frame` 按本镜实际取景登记，逐项填 `label` 和容易误写进视觉指令的 `terms`。可出现在本镜其他时段的地标留在正常镜头调度里。画外声可放在声音或台词字段。
+- `required_visual` 逐项填 `label` 和能表达该画面关系的 `phrases`。如有相应的 Blender 关系实测，在该项填 `geometry_relation`，值与 `scene_geometry.relations` 里的关系名称一致。
+
+新建项目默认要求剧情镜头登记这项核对。存量项目可在 `project.json` 启用 `scene_prompt_lint_required`，已有此登记的镜头直接检查。用 `python manga_project.py lint-scene-prompt 导演稿.json --prompt 终稿.txt --out 场景核对.json` 核对待发文字。建节点后改传 `--node-readback 当前节点.json` 核对真实保存的正文。`lint-draft` 和正式送拍也执行同一检查。它按逐镜审核登记匹配可见元素的措辞，并报告命中的原文和行号。检查依据帧、已登记词组或实际提示词变化后重新过一遍。
+
 ## 原稿、接镜与清理
 
 1. 从当前模型的输入合同读取提示词上限和单位，存入项目。LibTV 可取 `get_model` 的 `inputContract.promptSchema.maxLength`。若网页输入框另有更低的有效上限，以较低者为准。切换模型、模式或路线时重新检查。

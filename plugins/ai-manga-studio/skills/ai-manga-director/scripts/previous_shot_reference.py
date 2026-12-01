@@ -15,7 +15,8 @@ MAX_SECONDS = 30
 TAIL_POLICIES = {"user_certified_tail_clip", "certified_tail_clip"}
 FULL_POLICIES = {"user_certified_full_return", "certified_full_return"}
 CERTIFIED_POLICIES = TAIL_POLICIES | FULL_POLICIES
-CLIP_METHODS = {"mcp", "iab", "reuse"}
+TAIL_METHODS = {"mcp", "iab", "local"}
+CLIP_METHODS = TAIL_METHODS | {"reuse"}
 TAIL_MAE_LIMIT = 3.5
 # MP4's default movie timescale is in milliseconds.
 MAX_DISPLAY_SPAN = Fraction(MAX_SECONDS * 1000 - 1, 1000)
@@ -297,7 +298,7 @@ def selection_command(args):
 
 
 def check_certified_opening(plan, base, ref, proof, *, recheck=False):
-    """Validate the selected LibTV tail trim used as the sole continuity input."""
+    """Validate the uploaded source tail used as the sole continuity input."""
     from film_motion import media_key
     from shot_join import required_file
 
@@ -324,7 +325,7 @@ def check_certified_opening(plan, base, ref, proof, *, recheck=False):
             or not 0 <= window["first_frame"] <= window["last_frame"] or not 0 <= gap <= 1):
         raise ReferenceVideoError("前置视频须来自已选上一镜，画布原件与接续职责须一致。")
     if proof["policy"] in {"certified_tail_clip", "certified_full_return"} and not proof.get("execution"):
-        raise ReferenceVideoError("缺少前置视频的 MCP、内置浏览器截取或原件复用记录。")
+        raise ReferenceVideoError("缺少前置视频的截取或原件复用记录。")
     if proof.get("execution"):
         from director_contract import project_context
 
@@ -333,7 +334,7 @@ def check_certified_opening(plan, base, ref, proof, *, recheck=False):
         configured = project_context(base)[0].get("libtv_project_id")
         if (not project or configured not in (None, project)
                 or original.get("projectId") != project or clip.get("projectId") != project
-                or run.get("method") not in ({"reuse"} if proof["policy"] in FULL_POLICIES else {"mcp", "iab"})):
+                or run.get("method") not in ({"reuse"} if proof["policy"] in FULL_POLICIES else TAIL_METHODS)):
             raise ReferenceVideoError("裁段执行记录、前镜与前置节点须对应同一画布。")
     if proof["policy"] in FULL_POLICIES:
         native = inspect_movie(source_path) if recheck else None

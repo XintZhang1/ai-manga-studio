@@ -1,41 +1,25 @@
-# AI 漫剧导演工作台
+# AI 漫剧导演工作台 3.0
 
-`ai-manga-studio` 是一个 Codex 插件，用于制作剧情漫剧、短片和舞蹈视频。它把剧本、Blender 白模、导演稿、出片和审片放在同一套工作流程里。每个镜头可以追溯到实际使用的人物参考、机位、表演节拍和上一镜接点。
-
-当前版本为 **2.1.0**，加入了剧情成片的双语对白、时间过渡和片尾歌词规范。
+用真实人物和场景参考制作 Seedance 2.5 剧情镜头。模型填写人物、场景、素材职责、表演和对白 JSON。本地编译器按火山引擎教程核验并编译一次，官方 `sd25-pe` 负责最后的提示词。导演收到实际画布草稿并批准后再生成。全程无白模。[火山引擎官方教程](https://docs.volcengine.com/docs/ark/seedance-2-5-prompt-guide?lang=zh)
 
 ## 安装
-
-在支持插件市场的 Codex CLI 中运行：
 
 ```sh
 codex plugin marketplace add XintZhang1/ai-manga-studio
 codex plugin add ai-manga-studio@ai-manga-studio-marketplace
-codex plugin list --marketplace ai-manga-studio-marketplace
+python -m pip install jsonschema
+npx --yes skills@latest add "https://arkdocs.tos-cn-beijing.volces.com/skills/" --skill sd25-pe --agent codex --global --yes
 ```
 
-也可以克隆仓库后，将 `codex plugin marketplace add` 的参数换成仓库的本地路径。安装后，在 Codex 中调用 `ai-manga-director` 技能。
+使用 Python 3.11 或更新版本。在 Codex 中调用 `$ai-manga-director`。LibTV 用于实际画布与生成，飞书使用项目配置的审稿会话。Blender 可以安排摄影、标记动作和剪辑实际回片。
 
-## 从哪里开始
+## 制作一个镜头
 
-给 Codex 一段剧本或一支参考视频，说明要交付什么、已经认可的角色和场景有哪些。接续已有项目时，提供项目目录、当前台本和选用的回片。
+给导演原剧本、已经确定的分镜、演员定妆和场景依据。如果演员有独立的脸图与全身图，分别写清哪张锁定身份、哪张给出服装和身形。场景图定义座次、空间与光。每一拍说明谁注意到了什么、手里的道具怎样移动、另一人何时回应。一句对白可以放在动作完成后才说，镜长由这段表演决定。
 
-> 使用 ai-manga-director，把这段剧情拆成可接拍的镜头。沿用我给的人物和场景，先做 Blender 白模和分拍导演稿，再选一条短镜供审阅。
+1. 运行 `sd25-tools` 逐字核对教程和适用指令。`sd25-compile` 检查结构化 JSON 与原剧本，输出初稿。
+2. 当前导演模型实际使用官方 `sd25-pe` 调优。`sd25-official` 逐字采用回包终稿，调优结果直接进入草稿节点。
+3. 先创建 `run:false` 节点并回读，将完整终稿发飞书。每次生成或延长都等待导演对同一版本明确批准。回片使用 720p，可做单段 30 秒参考生成，并从选中原片的实际端点延长。
+4. 导演选用已有回片时，用 `sd25-keep` 核对原片、原分镜和已经拍摄的提示词，直接回到那一版。
 
-1. **预演** — 用 Blender 中的简单几何体安排人物站位、走位、接触和摄影机。角色原图固定外观，白模提供空间和动作依据。
-2. **导演稿与生成** — 按全局说明、镜头时间轴、镜内分拍编写可执行导演稿。依项目选择 LibTV Seedance 或 Kling，先审代表短镜，再按认可回片的实际接点继续拍摄。
-3. **后期交付** — 对齐最终剪辑和声音。剧情成片逐场核对对白，英文在上、中文在下，中文稍大。对白和时间提示用正体，仅歌词用斜体。闪回或回切较早时刻时，按剧情需要添加居中的双语时间提示。
-
-## 依赖
-
-- **Codex** 用于加载技能和运行本地工具。
-- **Python、Blender 和 FFmpeg** 按需用于项目检查、白模预演、媒体检查和组接。
-- **LibTV 或 Kling** 生成需要各自的插件、账号和可用额度。已有回片可直接进入本地审片和后期。
-- **飞书** 是可选的审片渠道，使用单独配置的 MCP 服务。
-
-## 手册
-
-- [技能入口](plugins/ai-manga-studio/skills/ai-manga-director/SKILL.md)
-- [脚本命令与项目结构](plugins/ai-manga-studio/skills/ai-manga-director/references/tools.md)
-- [正式剧集与逐镜审阅](plugins/ai-manga-studio/skills/ai-manga-director/references/series-release.md)
-- [成片字幕与时间过渡](plugins/ai-manga-studio/skills/ai-manga-director/references/review-and-edit.md#成片字幕与时间过渡)
+从[技能入口](plugins/ai-manga-studio/skills/ai-manga-director/SKILL.md)开始。具体字段、安装官方技能与送审命令见[制作手册](plugins/ai-manga-studio/skills/ai-manga-director/references/seedance25-compiler.md)。包内附[双人修表练习](plugins/ai-manga-studio/skills/ai-manga-director/assets/example/shot.json)，可在本地试编。既有项目的 Kling、舞蹈和后期工具保留[兼容入口](plugins/ai-manga-studio/skills/ai-manga-director/legacy-workflows.md)。

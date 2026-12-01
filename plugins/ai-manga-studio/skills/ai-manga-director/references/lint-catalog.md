@@ -55,12 +55,13 @@
 | PROMPT.DETAIL | 剧情电影 | 程序核验 | 实发剧情提示词逐拍写明必要动作和神情，核对真实文字及分时表演依据。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | PROMPT.ACTING_LOGIC | 剧情电影 | 程序核验 | 按分拍正文核查写明的动作状态、承接和物件关系，对相互矛盾的指令报告对应镜拍。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | PROMPT.FRAME_CONTINUITY | 剧情电影 | 程序核验 | 从实发正文取开头、运动或持续状态、收尾的三处画面依据，分别核对换场起幅与同场接续。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
+| PROMPT.SCENE_FRAME | 启用场景核对的剧情镜头 | 程序核验 | 按审过的实帧和 Blender 摄影机核对实际提示词。拦截画外地标、与固定机位冲突的摄影指令和缺失的关键画面关系。 | [preflight-and-joins](preflight-and-joins.md#场景提示词核对) |
 | FILM.FULL_PREVIS | 整片统一预演 | 程序核验 | 核对全片可播放预演原件、实际帧率帧数、全体镜段和对应的可编辑 Blender 母版。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | CAST.FILM_CARDS | 剧情电影 | 程序核验 | 每位具名出镜角色有原始头像、全身图、九宫格表情、转面细节；本镜真实身份输入接回同一原件。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | SET.SEAT_CONTACT | 剧情电影 | 程序核验 | 剧本指定使用自己的桌椅时，核对承托物归属及实际 Blender 帧段中骨盆与座面的接触。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | SET.SEAT_ORDER | 剧情电影 | 程序核验 | 按故事时间与讲台方向实测相邻前后桌是否同列，并在指定帧段检查两名演员是否实际坐在各自位置。 | [space-and-blender](space-and-blender.md)、[director-contract](director-contract.md) |
 | FILM.NO_PREVIS_VIDEO | 剧情电影 | 程序核验 | 默认仅在本地审看预演；选择逐号白模参考时，核验该镜登记的完整预演、逐号提示词及实际输入。真人素材独立核验。 | [numbered-white-model](numbered-white-model.md) |
-| REF.PREVIOUS_SHOT_VIDEO | Seedance 视频参考 | 程序核验 | 同场接续从已选上一镜用 MCP 或内置浏览器裁出短于 30 秒的实际末段。回读源与裁段，实测对应帧，核对合规原件及当前画布视频槽。已获认可的短整段可复用。 | [libtv-seedance25](libtv-seedance25.md) |
+| REF.PREVIOUS_SHOT_VIDEO | Seedance 视频参考 | 程序核验 | 同场接续使用已选上一镜短于 30 秒的实际末段。回读源与裁段，实测对应帧，核对合规原件及当前画布视频槽。已获认可的短整段可复用。 | [libtv-seedance25](libtv-seedance25.md) |
 | SET.RETURN_ALIGNMENT | 沿上一镜实际回片校准白模的 Seedance 接续镜头 | 程序核验 | 对照实际末帧读取当前 Blender 开场，核对取景位置、画外地标、人物道具及当版预演。 | [numbered-white-model](numbered-white-model.md#按实际返片标定下一镜) |
 | REF.SEEDANCE_COMPLIANCE | Seedance 图像、视频与音频参考 | 程序核验 | 建节点及送拍前逐项核对图像、视频和音频实际原件的平台通过或免检证据，来源或版本不符即拦截。 | [libtv-seedance25](libtv-seedance25.md)、[preflight-and-joins](preflight-and-joins.md) |
 | REF.CHARACTER_BINDING | LibTV 剧情镜头的注册出镜人物 | 程序核验 | 按审阅版演员名单逐人核对身份映射和定妆原件。准备时查每个原件节点，建好后核对实际图片栏。漏绑、错绑或只写文字时拦截。 | [libtv-seedance25](libtv-seedance25.md)、[preflight-and-joins](preflight-and-joins.md) |

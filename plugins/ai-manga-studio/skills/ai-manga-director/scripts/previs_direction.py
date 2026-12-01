@@ -65,7 +65,7 @@ def legend(white):
     lines = []
     scenery = []
     for (owner, shape, use, looks), keys in groups.items():
-        ids = "、".join(sorted(keys))
+        ids = owner if shape == "set_mesh" and use == "set" else "、".join(sorted(keys))
         symbol = SHAPES[shape]
         if use == "cast":
             source = "".join(f"【{r}】" for r in looks)
@@ -179,7 +179,8 @@ def sections(prompt, plan=None):
         white = plan["director_contract"]["white_model"]
         mapping_lines = sections_by_name[mapping_name]
         for mesh, binding in (white.get("screen_bindings") or {}).items():
-            token = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(mesh) + r"(?![A-Za-z0-9_])")
+            item = binding["owner"] if binding.get("shape") == "set_mesh" and binding.get("use") == "set" else mesh
+            token = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(item) + r"(?![A-Za-z0-9_.])")
             matching = [line for line in mapping_lines if token.search(line)]
             if not any(re.search(r"＝|=|→|对应|替换|代替|所指|代表|由|是|为|出演|plays?|represents?", line, re.I)
                        or any(binding.get(key) and binding[key] in line for key in ("target", "treatment"))

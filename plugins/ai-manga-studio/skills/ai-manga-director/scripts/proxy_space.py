@@ -60,6 +60,7 @@ def pose(ob, scale):
 def native_extract(scene_names):
     import bpy
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from camera_path import moving
     from simple_solids import shape, check_role
     records, scenes, survey = {}, {}, {}
     for name in scene_names:
@@ -89,22 +90,33 @@ def native_extract(scene_names):
             if not isinstance(group, str) or not group.strip() or not ob.get("proxy_role"):
                 raise ProxySpaceError(key + " 缺少所属编号或占位职责")
             ev = ob.evaluated_get(graph)
-            measured = shape(ev.data)
-            if measured is None or ob.modifiers or ob.data.shape_keys or ob.data.animation_data:
-                raise ProxySpaceError(key + " 不是可核对的简单几何体")
-            if ob.data.materials and any(mat and mat.node_tree and any(
-                    node.type in {"TEX_IMAGE", "TEX_ENVIRONMENT", "GROUP"} or node.type.startswith("TEX_")
-                    for node in mat.node_tree.nodes) for mat in ob.data.materials):
-                raise ProxySpaceError(key + " 使用了描绘外观的纹理或材质节点组")
-            if ob.particle_systems:
-                raise ProxySpaceError(key + " 使用了粒子实例")
-            try:
-                check_role(group, ob["proxy_role"], measured, groups, ob.name)
-            except ValueError as exc:
-                raise ProxySpaceError(str(exc)) from exc
+            detailed = (ob.get("proxy_shared") and ob.get("geometry_source")
+                        and ob["proxy_role"] in {"building", "bridge", "ground", "water", "tree", "landmark"}
+                        and not moving(ob))
+            if ob.modifiers or ob.data.shape_keys or ob.data.animation_data or ob.particle_systems:
+                raise ProxySpaceError(key + " 须提供可直接核对的占位或布景网格")
+            if detailed:
+                if not ev.data.polygons or not any(p.area > 0 for p in ev.data.polygons):
+                    raise ProxySpaceError(key + " 的共用布景网格没有有效实体面")
+                measured = "set_mesh"
+            else:
+                measured = shape(ev.data)
+                if measured is None:
+                    raise ProxySpaceError(key + " 不是可核对的简单几何体")
+                if ob.data.materials and any(mat and mat.node_tree and any(
+                        node.type in {"TEX_IMAGE", "TEX_ENVIRONMENT", "GROUP"} or node.type.startswith("TEX_")
+                        for node in mat.node_tree.nodes) for mat in ob.data.materials):
+                    raise ProxySpaceError(key + " 使用了描绘外观的纹理或材质节点组")
+                try:
+                    check_role(group, ob["proxy_role"], measured, groups, ob.name)
+                except ValueError as exc:
+                    raise ProxySpaceError(str(exc)) from exc
             rec = {"scene": name, "object": ob.name, "owner": group, "role": ob["proxy_role"],
                    "meaning": meaning.strip(), "shape": measured, "pose": pose(ev, scale),
                    "shared": bool(ob.get("proxy_shared", False)), "renderable_at_start": not ob.hide_render}
+            if detailed:
+                data = [tuple(v.co) for v in ev.data.vertices], [tuple(f.vertices) for f in ev.data.polygons]
+                rec["geometry_sha256"] = hashlib.sha256(json.dumps(data, allow_nan=False).encode()).hexdigest()
             records[key] = rec
             survey_id = ob.get("survey_landmark_id")
             if survey_id:
@@ -254,7 +266,8 @@ def verify_plan(plan, base, expected_blend=None, *, blender=None):
                     last_change = max((int(f) for f in changes if int(f) <= opening), default=None)
                     if last_change is not None:
                         expected_pose = changes[str(last_change)]
-                if not same_shared_pose(a["pose"], expected_pose) or any(a[k] != b[k] for k in ("meaning","owner","shape","role")):
+                if (not same_shared_pose(a["pose"], expected_pose)
+                        or any(a.get(k) != b.get(k) for k in ("meaning", "owner", "shape", "role", "geometry_sha256"))):
                     raise ProxySpaceError(key + " 在本镜和共享布景中指向不同占位")
             environment_count = len(env["by_id"])
         return {"shot_ids": len(shot["by_id"]), "environment_ids": environment_count, "blend_sha256": shot["blend_sha256"]}

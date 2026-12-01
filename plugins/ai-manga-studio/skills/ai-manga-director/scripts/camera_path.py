@@ -238,6 +238,40 @@ def require_pass(report):
     return report
 
 
+def shot_source(plan, base, settings, error_type):
+    from director_contract import digest, project_context
+    from proxy_space import read
+
+    contract = plan.get("director_contract", {})
+    white = contract.get("white_model") or {}
+    filename = plan.get("source_files", {}).get("scene")
+    _, root = project_context(base)
+    source = (root / filename if root and filename and (root / filename).is_file()
+              else base / filename if filename else None)
+    scene = settings.get("scene")
+    link = (contract.get("proxy_space") or {}).get("shot")
+    if link:
+        path = base / link
+        data = read(path)
+        linked = (path.parent / data["blend"]).resolve(strict=True)
+        if source is not None and source.resolve() != linked:
+            raise error_type("检查的镜头与编号空间字典须使用同一份 Blender 工程。")
+        source = linked
+        name = contract["proxy_space"].get("camera_scene")
+        if not name and len(data["scenes"]) == 1:
+            name = next(iter(data["scenes"]))
+        if scene and name and scene != name:
+            raise error_type("检查的场景与正式摄影机所在场景不一致。")
+        scene = name or scene
+    if not source or not source.is_file() or not scene:
+        raise error_type("检查须关联本镜的可编辑 Blender 和实际摄影机场景。")
+    source = source.resolve(strict=True)
+    checksum = digest(source)
+    if white.get("source_sha256") != checksum:
+        raise error_type("检查使用的 Blender 与本镜白模源指纹不一致。")
+    return source, scene, checksum
+
+
 def verify_plan(plan,base,*,blender=None):
     from proxy_space import read
     base=Path(base)

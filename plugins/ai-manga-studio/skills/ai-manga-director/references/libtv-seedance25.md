@@ -1,5 +1,7 @@
 # LibTV + Seedance 2.5 生成交接
 
+这些命令用于早期项目。新建 Seedance 2.5 镜头请用[3.0 制作手册](seedance25-compiler.md)。
+
 用户于 2026-11-11 将入口从即梦改为 **LibTV**。该选择优先于早期记录。当前复用已安装的 LibTV 插件完成授权生成。先 doctor、target_project，再 search_models/get_model 核对实时契约。
 
 1.2.0人物物理模式：网页生成前先按 [物理前置流程](dance-physics-preproduction.md) 验收五类物理，并运行 `package --for-generation`。身份图负责面部/外观，已通过的连续物理视频负责动作与接触。未通过的交接页是草稿，不能交给用户作为已经就绪的物理参考；源或动作改变后重新核对证据。
@@ -77,7 +79,7 @@
 python manga_project.py audit-previous-shot-reference 上一镜原回片.mp4 实际裁段.mp4 --source-readback 原片回读.json --clip-readback 前置回读.json --method mcp --out 前镜参考核验.json
 ```
 
-内置浏览器裁段用 `--method iab`。导演选用已校验的短整段时，传同一节点与同一原件，用 `--method reuse`。核验读取两份媒体的实际画面、时间轴与音轨状态。画布端点少一帧时核验同一收势并记录实测帧号。
+内置浏览器裁段用 `--method iab`。平台入口无法准确裁出已选区间时，用本地原件按源帧原速裁段，挂到同一画布的新节点。回读原件后用 `--method local` 核验，并照常在画布上校验新素材。导演选用已校验的短整段时，传同一节点与同一原件，用 `--method reuse`。核验读取两份媒体的实际画面、时间轴与音轨状态。画布端点少一帧时核验同一收势并记录实测帧号。
 
 4. 从新素材节点执行 LibTV 原生「Seedance 合规校验」。MCP 有独立原生校验入口时可调用该入口。当前 MCP 只有素材回读时，模型在内置浏览器操作原生校验按钮，再回读节点或登记[平台界面结果](#seedance-素材合规校验)。素材下载、选段就绪和通用资源审核各有自己的状态。只以 Seedance 原生通过或免检作为该步回执。
 5. 在 `references` 登记该视频的 `path`、`sha256`、实际 `node`。设 `provenance.kind: previous_shot_video`，填写 `source_node`、`clip_receipt`、`uploaded_url`。设 `opening_continuity.source: previous_certified_clip` 和对应 `reference`。在提示词中用 `{{Node 实际ID}}` 规定 F000 承接末画面、站位、构图、色调、动作和现场声。按[实际返片标定白模](numbered-white-model.md#按实际返片标定下一镜)，让本镜白模负责接下来走位、接触和运镜。

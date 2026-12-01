@@ -188,6 +188,62 @@ def ledger_path(project: Path) -> Path:
     return path
 
 
+def send_prompt_preview(api, ledger, audit):
+    from sd25_release import preview_text
+    from sd25_compiler import checked_record
+    text = preview_text(audit)
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    identity = uuid.uuid5(uuid.NAMESPACE_URL, f"{api.account}:{audit['fingerprint']}:{digest}").hex
+    ledger.execute("""CREATE TABLE IF NOT EXISTS prompt_previews
+        (id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, message_id TEXT)""")
+    with ledger:
+        ledger.execute("INSERT OR IGNORE INTO prompt_previews VALUES (?,?,NULL)",(identity,now_ms()))
+    with ledger:
+        ledger.execute("BEGIN IMMEDIATE")
+        row=ledger.execute("SELECT * FROM prompt_previews WHERE id=?",(identity,)).fetchone()
+        message=row["message_id"]
+        if not message and now_ms()-row["started_ms"]>=DEDUPE_WINDOW_MS:
+            message=next((m["message_id"] for m in api.history(row["started_ms"])
+                          if m.get("sender",{}).get("sender_type") in ("app","bot")
+                          and message_body(m).get("text")==text),None)
+            if not message:
+                raise RuntimeError("预演投递状态未知，请核对原飞书消息；未重复发送。")
+        if not message:
+            data=api.request("发送提示词预演","POST","/im/v1/messages",params={"receive_id_type":"chat_id"},
+                json={"receive_id":api.chat,"msg_type":"text","content":json.dumps({"text":text},ensure_ascii=False),"uuid":identity})
+            message=data["message_id"]
+        verified=api.read_message(message)
+        if message_body(verified).get("text")!=text:
+            raise RuntimeError("飞书回读正文与本次节点提示词预演不一致。")
+        ledger.execute("UPDATE prompt_previews SET message_id=? WHERE id=?",(message,identity))
+    return checked_record("feishu",message_id=message,shot_id=audit["shot_id"],node=audit["node"],
+                          text_sha256=digest,fingerprint=audit["fingerprint"],sent_at=timestamp(int(verified["create_time"])))
+
+
+def read_prompt_approval(api, project, audit, receipt):
+    from sd25_compiler import read,record
+    from sd25_release import explicitly_approved,preview_text,prompt_decision
+    record(audit,"readback")
+    record(receipt,"feishu")
+    root=api.read_message(receipt["message_id"])
+    if message_body(root).get("text")!=preview_text(audit):
+        raise ValueError("指定预演的实发消息与镜头不同。")
+    mode=api.request("核对导演会话","GET",f"/im/v1/chats/{api.chat}").get("chat_mode")
+    reviewer=(read(project/"project.json").get("series_review") or {}).get("reviewer_id")
+    replies=[]
+    for item in api.history(int(root["create_time"])):
+        if not reviewer_message(item,api.chat,mode,reviewer): continue
+        if root["message_id"] not in (item.get("root_id"),item.get("parent_id")): continue
+        text=feedback_text(item)
+        if text: replies.append((item,text))
+    if not replies: return {"status":"awaiting_director","preview_message_id":root["message_id"]}
+    msg,words=max(replies,key=lambda pair:int(pair[0]["create_time"]))
+    if not explicitly_approved(words):
+        return {"status":"director_feedback","message_id":msg["message_id"],"text":words}
+    return prompt_decision(audit,receipt,channel="feishu",message_id=msg["message_id"],
+                           user_id=msg["sender"]["id"],reply_to=root["message_id"],text=words)
+
+
 def open_ledger(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(exist_ok=True)
     ledger = sqlite3.connect(path, timeout=75)
@@ -317,6 +373,33 @@ def main() -> None:
     workspace = args.workspace.resolve(strict=True)
     mcp = FastMCP("ai-manga-feishu-review")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    @mcp.tool(structured_output=True, annotations=ToolAnnotations(destructiveHint=False,idempotentHint=True,openWorldHint=True))
+    def send_prompt_rehearsal(project_dir: str, readback_file: str) -> dict[str, object]:
+        """Send the authorized prompt preview for a verified LibTV draft before running it."""
+        from sd25_compiler import read, record
+        project=project_path(workspace,project_dir)
+        path=(project/readback_file).resolve(strict=True)
+        if not path.is_relative_to(project):
+            raise ValueError("节点回读须位于当前项目内。")
+        audit=record(read(path),"readback")
+        if audit["projectId"]!=read(project/"project.json").get("libtv_project_id"):
+            raise ValueError("预演与本地项目的 LibTV 画布不同。")
+        with httpx.Client(base_url=FEISHU,timeout=60,trust_env=False) as http, closing(open_ledger(ledger_path(project))) as ledger:
+            return send_prompt_preview(Feishu(http,load_credentials(args.config)),ledger,audit)
+
+    @mcp.tool(structured_output=True,annotations=ToolAnnotations(readOnlyHint=True,openWorldHint=False))
+    def get_prompt_approval(project_dir: str,readback_file: str,receipt_file: str) -> dict[str, object]:
+        """Read the director's latest reply to this exact prompt preview. Delivery alone never authorizes generation."""
+        from sd25_compiler import read
+        project=project_path(workspace,project_dir)
+        paths=[(project/name).resolve(strict=True) for name in (readback_file,receipt_file)]
+        if not all(path.is_relative_to(project) for path in paths): raise ValueError("审阅文件不在本项目内。")
+        audit,receipt=map(read,paths)
+        if audit.get("projectId")!=read(project/"project.json").get("libtv_project_id"):
+            raise ValueError("预演所属画布不同。")
+        with httpx.Client(base_url=FEISHU,timeout=60,trust_env=False) as http:
+            return read_prompt_approval(Feishu(http,load_credentials(args.config)),project,audit,receipt)
 
     @mcp.tool(structured_output=True,
               annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True, openWorldHint=True))

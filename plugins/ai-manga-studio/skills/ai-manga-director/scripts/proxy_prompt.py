@@ -17,7 +17,7 @@ class ReferenceMatchError(ValueError):
     rule = "REF.WHITE_MATCH"
 
 
-SHAPES = {"cylinder": "圆柱", "box": "方块", "strip": "面带"}
+SHAPES = {"cylinder": "圆柱", "box": "方块", "strip": "面带", "set_mesh": "场景实体"}
 MODES = {
     "cast": "原位由一名真人出演",
     "set": "呈现为实景",
